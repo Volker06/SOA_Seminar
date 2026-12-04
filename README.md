@@ -9,9 +9,9 @@
 | Nhóm | 31 |
 | Đề tài | Telegram Bot API |
 
-| STT | Họ và tên | MSSV | 
-|---|---|---|---|
-| 1 | Trần Minh Thái | 524H0028 | 
+| STT | Họ và tên | MSSV |
+|---|---|---|
+| 1 | Trần Minh Thái | 524H0028 |
 | 2 | Đỗ Quốc Việt | 524H0137 |
 | 3 | Nguyễn Hữu Tân | 524H0029 |
 
