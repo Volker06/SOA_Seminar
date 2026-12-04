@@ -66,7 +66,7 @@ BƯỚC 6: GỬI PHIẾU KHẢO SÁT (cửa sổ terminal 3)
 
   Mã đơn tự động:
     Nếu KHÔNG ghi --order, hệ thống tự đánh số ORD-01, ORD-02, ... ORD-99,
-    sau đó quay lại ORD-01. Mỗi lần chạy lệnh dùng 1 số đơn cho tất cả người nhận.
+    sau đó quay lại ORD-01. Mỗi người nhận được một số đơn riêng.
     Số đếm được lưu trong data/order_counter.txt (xóa file này để về lại ORD-01).
 
   Gửi cho 1 khách:
@@ -81,9 +81,9 @@ BƯỚC 6: GỬI PHIẾU KHẢO SÁT (cửa sổ terminal 3)
   Không có --to / --all: gửi về TELEGRAM_CHAT_ID của bạn (để test nhanh).
 
   Quy tắc mã đơn (luôn thống nhất 1 kiểu): <mã đơn>-<mã khách>
-    Ví dụ: gửi ORD-05 cho KH001 và KH002 -> ORD-05-KH001, ORD-05-KH002
-           gửi ORD-06 chỉ cho KH002      -> ORD-06-KH002
-           gửi không chỉ định khách      -> ORD-07-ADMIN
+    Ví dụ: gửi cho KH001 và KH002  -> ORD-05-KH001, ORD-06-KH002
+           gửi chỉ cho KH002        -> ORD-07-KH002
+           gửi không chỉ định khách -> ORD-08-ADMIN
   Mỗi cặp (khách + phiếu) chỉ được chấm 1 lần. Bấm lại nút sao của phiếu đã chấm
   thì bot báo "Bạn đã đánh giá đơn này rồi". Khi bộ đếm quay vòng và mã đơn được
   dùng lại, khách vẫn chấm được bình thường vì mỗi phiếu gửi đi là một tin nhắn riêng.

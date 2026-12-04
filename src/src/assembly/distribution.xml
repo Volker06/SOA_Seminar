@@ -37,6 +37,13 @@
             <outputDirectory>/</outputDirectory>
             <includes>
                 <include>.env.example</include>
+            </includes>
+        </fileSet>
+        <fileSet>
+            <!-- README.md nằm ở thư mục gốc repo, ngoài src/ -->
+            <directory>${project.basedir}/..</directory>
+            <outputDirectory>/</outputDirectory>
+            <includes>
                 <include>README.md</include>
             </includes>
         </fileSet>

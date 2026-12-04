@@ -1,12 +1,52 @@
 # SOA Seminar – Telegram Bot API
 
-Seminar môn SOA: Telegram Bot API gồm 3 chức năng, mỗi chức năng nằm ở một chỗ riêng.
+## Thông tin nhóm
+
+| | |
+|---|---|
+| Môn học | Kiến trúc hướng dịch vụ (SOA) |
+| Giảng viên | `<TÊN GIẢNG VIÊN>` |
+| Nhóm | `<SỐ NHÓM>` |
+| Đề tài | Telegram Bot API |
+
+| STT | Họ và tên | MSSV | Vai trò / Phần phụ trách |
+|---|---|---|---|
+| 1 | `<Họ tên>` | `<MSSV>` | Trưởng nhóm – ... |
+| 2 | `<Họ tên>` | `<MSSV>` | ... |
+| 3 | `<Họ tên>` | `<MSSV>` | ... |
+
+## Tài liệu seminar
+
+| Nội dung | Link |
+|---|---|
+| Slide trình bày | [PDF](slide/SOA_Seminar_Telegram_Bot_API.pdf) · [Google Slides](https://docs.google.com/presentation/d/1VwsVcCx9Aqaiv-TVym0rYIbiMQlLRVAlH_WRmRq8Wko/edit) |
+| Mã nguồn | [`src/`](src/) (xem [Cấu trúc thư mục](#cấu-trúc-thư-mục)) |
+| Hướng dẫn cài đặt & chạy | [Cách 1](#cách-1-tải-bản-build-sẵn-chỉ-muốn-chạy-thử) · [Cách 2](#cách-2-clone-code-và-tự-build-muốn-sửa-dùng-lại-code) |
+| Bản build sẵn | [Releases](https://github.com/Volker06/SOA_Seminar/releases) |
+| Video hướng dẫn sử dụng & demo | [DEMO_VIDEO.md](DEMO_VIDEO.md) (link YouTube) |
+
+## Mục lục
+
+- [Giới thiệu](#giới-thiệu)
+- [Flow demo: Post-sale Survey](#flow-demo-post-sale-survey)
+- [Các trường hợp khách phản hồi (Use case)](#các-trường-hợp-khách-phản-hồi-use-case)
+- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Yêu cầu](#yêu-cầu)
+- [Cách 1: tải bản build sẵn](#cách-1-tải-bản-build-sẵn-chỉ-muốn-chạy-thử)
+- [Cách 2: clone code và tự build](#cách-2-clone-code-và-tự-build-muốn-sửa-dùng-lại-code)
+- [Maven dùng để làm gì](#maven-dùng-để-làm-gì)
+- [Dùng lại và mở rộng](#dùng-lại-và-mở-rộng)
+- [Lưu ý](#lưu-ý)
+
+## Giới thiệu
+
+Seminar môn SOA: Telegram Bot API gồm 3 chức năng, mỗi chức năng nằm ở một chỗ riêng. Công nghệ chi tiết xem [`src/docs/tech-stack.md`](src/docs/tech-stack.md).
 
 | # | Chức năng | Vị trí | Công nghệ |
 |---|-----------|--------|-----------|
-| 1 | Command Handling (`/start`, `/help`, `/status`, `/skip`) | `src/.../handler/CommandHandler.java` | Spring Boot |
+| 1 | Command Handling (`/start`, `/help`, `/status`, `/skip`) | `src/src/main/java/.../handler/CommandHandler.java` | Spring Boot |
 | 2 | Chatbot Basics (trả lời tin nhắn thường, hội thoại khảo sát, tự lưu khách) | `ChatResponder.java`, `SurveyHandler.java`, `CustomerStore.java` | Spring Boot |
-| 3 | System Notifications (cảnh báo CPU/RAM/Disk, REST `/notify`, `/survey`) | `notification-service/` | Python + FastAPI |
+| 3 | System Notifications (cảnh báo CPU/RAM/Disk, REST `/notify`, `/survey`) | `src/notification-service/` | Python + FastAPI |
 
 ## Flow demo: Post-sale Survey
 
@@ -18,7 +58,7 @@ Sau khi dùng xong dịch vụ, bot **chủ động** gửi phiếu khảo sát 
 
 **Quản lý khách hàng:** mỗi người nhắn bot lần đầu sẽ được bot tự lưu vào `data/customers.csv` và cấp một **mã khách** (`KH001`, `KH002`, ...). Telegram bot không gửi được theo số điện thoại mà chỉ gửi theo `chat_id`, nên mã khách đóng vai trò thay thế. Khi gửi khảo sát chỉ cần chỉ định mã khách, có thể gửi cho một người, nhiều người hoặc tất cả.
 
-**Mã đơn tự động:** mỗi phiếu khảo sát gửi đi được hệ thống tự đánh số `ORD-01`, `ORD-02`, ..., `ORD-99`, rồi quay lại `ORD-01`. Mỗi khách nhận một số riêng, ghép với mã khách thành `<số đơn>-<mã khách>` (vd: `ORD-06-KH001`, `ORD-07-KH002`). Không cần và không thể nhập mã đơn bằng tay.
+**Mã đơn tự động:** mỗi phiếu khảo sát gửi đi được hệ thống tự đánh số `ORD-01`, `ORD-02`, ..., `ORD-99`, rồi quay lại `ORD-01`. Mỗi khách nhận một số riêng, ghép với mã khách thành `<số đơn>-<mã khách>` (vd: `ORD-06-KH001`, `ORD-07-KH002`). Không cần nhập mã đơn bằng tay (nếu muốn tự đặt, dùng `--order`).
 
 ## Các trường hợp khách phản hồi (Use case)
 
@@ -64,39 +104,46 @@ Cột `comment` luôn nằm trong dấu nháy kép nên khách nhắn có dấu 
 
 ```
 SOA_Seminar/
-├── src/main/java/com/seminar/telebotdemo/
-│   ├── TelebotdemoApplication.java
-│   ├── bot/MyTelegramBot.java          # nhận update + điều hướng + gửi tin + lưu khách
-│   ├── config/TelegramBotConfig.java   # đăng ký bot
-│   ├── handler/
-│   │   ├── CommandHandler.java         # xử lý lệnh "/" (có /skip)
-│   │   ├── ChatResponder.java          # chat thường
-│   │   └── SurveyHandler.java          # máy trạng thái khảo sát sau bán
-│   └── survey/
-│       ├── CustomerStore.java          # lưu khách + cấp mã khách -> data/customers.csv
-│       └── SurveyResultStore.java      # lưu kết quả -> data/survey_results.csv
-├── src/assembly/
-│   ├── distribution.xml                # quy định nội dung file zip phân phối (Maven)
-│   └── HUONG_DAN_CHAY.txt              # hướng dẫn chạy, nằm trong zip phân phối
-├── notification-service/               # System Notification (Python)
-│   ├── notifier.py                     # thư viện gửi Telegram (retry, 429, cắt 4096 ký tự)
-│   ├── notification_service.py         # REST: POST /notify, POST /survey, GET /health
-│   ├── customers.py                    # đọc data/customers.csv (mã khách -> chat_id)
-│   ├── monitor.py                      # giám sát tài nguyên
-│   ├── trigger_survey.py               # gửi phiếu khảo sát + tự đánh số mã đơn (--list, --to, --all)
-│   ├── get_chat_id.py                  # (không còn cần thiết, bot đã tự lưu chat_id)
-│   └── requirements.txt
-├── data/                               # tự tạo khi chạy, không nằm trong Git
-│   ├── customers.csv                   # danh sách khách + mã khách
-│   ├── survey_results.csv              # kết quả khảo sát
-│   └── order_counter.txt               # bộ đếm mã đơn (ORD-01 đến ORD-99)
-├── docs/
-│   ├── tech-stack.md
-│   └── python-notification-guide.txt
-├── pom.xml                             # cấu hình Maven: thư viện, plugin, đóng gói
-├── mvnw, mvnw.cmd, .mvn/               # Maven Wrapper (không cần cài Maven)
-└── .env.example                        # mẫu cấu hình (không chứa token thật)
+├── README.md                               # tài liệu chính (file này)
+├── DEMO_VIDEO.md                           # link video demo trên YouTube
+├── slide/                                  # slide trình bày (PDF)
+└── src/                                    # toàn bộ mã nguồn dự án
+    ├── src/main/java/com/seminar/telebotdemo/
+    │   ├── TelebotdemoApplication.java
+    │   ├── bot/MyTelegramBot.java          # nhận update + điều hướng + gửi tin + lưu khách
+    │   ├── config/TelegramBotConfig.java   # đăng ký bot
+    │   ├── handler/
+    │   │   ├── CommandHandler.java         # xử lý lệnh "/" (có /skip)
+    │   │   ├── ChatResponder.java          # chat thường
+    │   │   └── SurveyHandler.java          # máy trạng thái khảo sát sau bán
+    │   └── survey/
+    │       ├── CustomerStore.java          # lưu khách + cấp mã khách -> data/customers.csv
+    │       └── SurveyResultStore.java      # lưu kết quả -> data/survey_results.csv
+    ├── src/main/resources/application.properties
+    ├── src/assembly/
+    │   ├── distribution.xml                # quy định nội dung file zip phân phối (Maven)
+    │   └── HUONG_DAN_CHAY.txt              # hướng dẫn chạy, nằm trong zip phân phối
+    ├── notification-service/               # System Notification (Python)
+    │   ├── notifier.py                     # thư viện gửi Telegram (retry, 429, cắt 4096 ký tự)
+    │   ├── notification_service.py         # REST: POST /notify, POST /survey, GET /health
+    │   ├── customers.py                    # đọc data/customers.csv (mã khách -> chat_id)
+    │   ├── monitor.py                      # giám sát tài nguyên
+    │   ├── trigger_survey.py               # gửi phiếu khảo sát + tự đánh số mã đơn (--list, --to, --all)
+    │   ├── get_chat_id.py                  # (không còn cần thiết, bot đã tự lưu chat_id)
+    │   └── requirements.txt
+    ├── data/                               # tự tạo khi chạy, không nằm trong Git
+    │   ├── customers.csv                   # danh sách khách + mã khách
+    │   ├── survey_results.csv              # kết quả khảo sát
+    │   └── order_counter.txt               # bộ đếm mã đơn (ORD-01 đến ORD-99)
+    ├── docs/
+    │   ├── tech-stack.md
+    │   └── python-notification-guide.txt
+    ├── pom.xml                             # cấu hình Maven: thư viện, plugin, đóng gói
+    ├── mvnw, mvnw.cmd, .mvn/               # Maven Wrapper (không cần cài Maven)
+    └── .env.example                        # mẫu cấu hình (không chứa token thật)
 ```
+
+`src/` là một project Maven hoàn chỉnh, nên bên trong vẫn có `src/main/...` theo chuẩn Maven. Các đường dẫn ở các mục bên dưới đều tính từ `src/`.
 
 ## Yêu cầu
 
@@ -117,8 +164,10 @@ Không cần cài Maven, chỉ cần Java 17 trở lên và Python.
 
 ```
 git clone https://github.com/Volker06/SOA_Seminar.git
-cd SOA_Seminar
+cd SOA_Seminar/src
 ```
+
+Mọi lệnh và đường dẫn từ đây trở đi đều tính từ thư mục `src/`.
 
 **Bước 2. Tạo file `.env`** (không commit file này)
 
@@ -195,19 +244,20 @@ python trigger_survey.py --list
 # Gửi cho 1 khách (mã đơn tự động: ORD-01-KH001, lần sau ORD-02-KH001, ...)
 python trigger_survey.py --service "Giặt ủi" --to KH001
 
-# Gửi cho nhiều khách (cách nhau bằng dấu cách): ORD-03-KH001, ORD-03-KH002
+# Gửi cho nhiều khách (cách nhau bằng dấu cách): ORD-03-KH001, ORD-04-KH002
 python trigger_survey.py --service "Giặt ủi" --to KH001 KH002
 
 # Gửi cho tất cả khách đã lưu
 python trigger_survey.py --service "Giặt ủi" --all
 
-# Không chỉ định khách: gửi về TELEGRAM_CHAT_ID của bạn (test nhanh), mã dạng ORD-04-ADMIN
+# Không chỉ định khách: gửi về TELEGRAM_CHAT_ID của bạn (test nhanh), mã dạng ORD-05-ADMIN
 python trigger_survey.py --service "Giặt ủi"
 ```
 
 | Tham số | Ý nghĩa |
 |---|---|
 | `--service` | Tên dịch vụ khách vừa dùng |
+| `--order MÃ` | (Tuỳ chọn) Tự đặt mã đơn thay vì đánh số tự động |
 | `--to MÃ [MÃ ...]` | Gửi cho các khách chỉ định |
 | `--all` | Gửi cho toàn bộ khách đã lưu |
 | `--list` | Xem danh sách khách đã lưu (không làm tăng số đếm mã đơn) |
