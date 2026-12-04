@@ -5,15 +5,15 @@
 | | |
 |---|---|
 | Môn học | Kiến trúc hướng dịch vụ (SOA) |
-| Giảng viên | `<TÊN GIẢNG VIÊN>` |
-| Nhóm | `<SỐ NHÓM>` |
+| Giảng viên | Dương Hữu Phúc |
+| Nhóm | 31 |
 | Đề tài | Telegram Bot API |
 
-| STT | Họ và tên | MSSV | Vai trò / Phần phụ trách |
+| STT | Họ và tên | MSSV | 
 |---|---|---|---|
-| 1 | `<Họ tên>` | `<MSSV>` | Trưởng nhóm – ... |
-| 2 | `<Họ tên>` | `<MSSV>` | ... |
-| 3 | `<Họ tên>` | `<MSSV>` | ... |
+| 1 | Trần Minh Thái | 524H0028 | 
+| 2 | Đỗ Quốc Việt | 524H0137 |
+| 3 | Nguyễn Hữu Tân | 524H0029 |
 
 ## Tài liệu seminar
 
