@@ -11,9 +11,9 @@
 
 | STT | Họ và tên | MSSV |
 |---|---|---|
-| 1 | Trần Minh Thái | 524H0028 |
+| 1 | Trần Minh Thái | 524H0029 |
 | 2 | Đỗ Quốc Việt | 524H0137 |
-| 3 | Nguyễn Hữu Tân | 524H0029 |
+| 3 | Nguyễn Hữu Tân | 524H0028 |
 
 ## Tài liệu seminar
 
