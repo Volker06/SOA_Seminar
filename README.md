@@ -25,37 +25,6 @@
 | Bản build sẵn | [Releases](https://github.com/Volker06/SOA_Seminar/releases) |
 | Video hướng dẫn sử dụng & demo | [DEMO_VIDEO.md](DEMO_VIDEO.md) (link YouTube) |
 
-# Công nghệ sử dụng — Telegram Bot API Seminar
-
-## Ngôn ngữ & Nền tảng
-| Công nghệ | Version | Vai trò |
-|---|---|---|
-| Java | 17 (LTS) | Ngôn ngữ chính |
-| Spring Boot | 4.1.1 | Framework xây dựng microservice |
-| Maven | (Maven Wrapper `mvnw`) | Quản lý dependency & build project |
-
-## Thư viện chính
-| Thư viện | Version | Vai trò |
-|---|---|---|
-| `spring-boot-starter-webmvc` | theo Spring Boot 4.1.1 | Xây REST/web layer cho microservice |
-| `org.telegram:telegrambots-spring-boot-starter` | 6.9.7.1 | Wrapper Java cho Telegram Bot API — cung cấp `TelegramLongPollingBot`, `SendMessage`, xử lý update tự động |
-| `me.paulschwarz:spring-dotenv` | 4.0.0 | Đọc biến môi trường (token, username) từ file `.env`, tránh hardcode thông tin nhạy cảm |
-
-## Công nghệ nền (Telegram)
-| Thành phần | Ghi chú |
-|---|---|
-| Telegram Bot API | REST API miễn phí của Telegram để tạo và điều khiển bot |
-| Long Polling | Cơ chế lấy update — app tự động hỏi Telegram server có tin mới không (chọn thay vì Webhook vì không cần HTTPS/domain public, phù hợp demo local) |
-| @BotFather | Bot chính thức của Telegram dùng để tạo bot, lấy token, cấu hình |
-
-## Công cụ phát triển
-| Công cụ | Vai trò |
-|---|---|
-| Visual Studio Code + Extension Pack for Java + Spring Boot Extension Pack | IDE viết, chạy, debug code |
-| Git & GitHub | Quản lý phiên bản, làm việc nhóm |
-| Eclipse Temurin JDK 17 | Bộ JDK dùng để biên dịch & chạy project |
-
-
 ## Mục lục
 
 - [Giới thiệu](#giới-thiệu)
@@ -65,13 +34,14 @@
 - [Yêu cầu](#yêu-cầu)
 - [Cách 1: tải bản build sẵn](#cách-1-tải-bản-build-sẵn-chỉ-muốn-chạy-thử)
 - [Cách 2: clone code và tự build](#cách-2-clone-code-và-tự-build-muốn-sửa-dùng-lại-code)
+- [REST API của Notification Service](#rest-api-của-notification-service)
 - [Maven dùng để làm gì](#maven-dùng-để-làm-gì)
 - [Dùng lại và mở rộng](#dùng-lại-và-mở-rộng)
 - [Lưu ý](#lưu-ý)
 
 ## Giới thiệu
 
-Seminar môn SOA: Telegram Bot API gồm 3 chức năng, mỗi chức năng nằm ở một chỗ riêng. Công nghệ chi tiết xem [`src/docs/tech-stack.md`](src/docs/tech-stack.md).
+Seminar môn SOA: Telegram Bot API gồm 3 chức năng, mỗi chức năng nằm ở một chỗ riêng. Phần Java dùng Spring Boot 4.1.1 (Java 17, thư viện `telegrambots` 6.9.7.1), phần Python dùng FastAPI + `requests` + `psutil`.
 
 | # | Chức năng | Vị trí | Công nghệ |
 |---|-----------|--------|-----------|
@@ -85,7 +55,7 @@ Sau khi dùng xong dịch vụ, bot **chủ động** gửi phiếu khảo sát 
 
 - Chấm **≤ 2 sao** (không hài lòng): bot hỏi lý do rồi lưu kết quả.
 - Chấm **≥ 3 sao** (hài lòng): bot hỏi khách có muốn góp ý gì không, rồi lưu kết quả.
-- Gõ `/skip` để bỏ qua câu hỏi lý do / góp ý (số sao vẫn được lưu).
+- Gõ `/skip` để bỏ qua câu hỏi lý do / góp ý (số sao vẫn được lưu, với `comment` rỗng).
 
 **Quản lý khách hàng:** mỗi người nhắn bot lần đầu sẽ được bot tự lưu vào `data/customers.csv` và cấp một **mã khách** (`KH001`, `KH002`, ...). Telegram bot không gửi được theo số điện thoại mà chỉ gửi theo `chat_id`, nên mã khách đóng vai trò thay thế. Khi gửi khảo sát chỉ cần chỉ định mã khách, có thể gửi cho một người, nhiều người hoặc tất cả.
 
@@ -93,7 +63,7 @@ Sau khi dùng xong dịch vụ, bot **chủ động** gửi phiếu khảo sát 
 
 ## Các trường hợp khách phản hồi (Use case)
 
-Sau khi nhận phiếu 5 sao, khách có thể phản hồi theo nhiều cách. Tất cả đều đi qua `MyTelegramBot` → `SurveyHandler` và kết thúc bằng một dòng trong `data/survey_results.csv` (trừ trường hợp UC6, UC7, UC8).
+Sau khi nhận phiếu 5 sao, khách có thể phản hồi theo nhiều cách. Tất cả đều đi qua `MyTelegramBot` → `SurveyHandler` và kết thúc bằng một dòng trong `data/survey_results.csv` (trừ UC6, UC7, UC8 và UC12). Với UC9 và UC11, dòng CSV chỉ được ghi khi phiên khảo sát kết thúc.
 
 ### Nhóm 1: Khách hoàn thành khảo sát
 
@@ -105,7 +75,7 @@ Sau khi nhận phiếu 5 sao, khách có thể phản hồi theo nhiều cách. 
 | UC4 | Bấm **3 đến 5 sao**, rồi gõ `/skip` | Bỏ qua góp ý, cảm ơn | `SATISFIED`, `comment` rỗng |
 | UC5 | Bấm **3 đến 5 sao**, rồi bấm nút **"Không, cảm ơn"** | Sửa tin thành "Bạn không có góp ý thêm.", rồi cảm ơn | `SATISFIED`, `comment` rỗng |
 
-Quy tắc phân nhánh: `stars <= 2` là không hài lòng (bot hỏi **lý do**), `stars >= 3` là hài lòng (bot hỏi **góp ý**). Số sao luôn được lưu dù khách có trả lời câu hỏi tiếp theo hay không.
+Quy tắc phân nhánh: `stars <= 2` là không hài lòng (bot hỏi **lý do**), `stars >= 3` là hài lòng (bot hỏi **góp ý**). Số sao **chỉ được ghi vào CSV khi phiên kết thúc**, tức là khi khách nhắn lý do/góp ý, gõ `/skip` hoặc bấm "Không, cảm ơn". Nếu khách chấm sao rồi bỏ đó không trả lời gì (hoặc bot restart, hoặc khách chấm đơn khác, xem UC11, UC12) thì số sao đó **không được lưu**.
 
 ### Nhóm 2: Khách thao tác lặp hoặc ngoài luồng
 
@@ -166,9 +136,6 @@ SOA_Seminar/
     │   ├── customers.csv                   # danh sách khách + mã khách
     │   ├── survey_results.csv              # kết quả khảo sát
     │   └── order_counter.txt               # bộ đếm mã đơn (ORD-01 đến ORD-99)
-    ├── docs/
-    │   ├── tech-stack.md
-    │   └── python-notification-guide.txt
     ├── pom.xml                             # cấu hình Maven: thư viện, plugin, đóng gói
     ├── mvnw, mvnw.cmd, .mvn/               # Maven Wrapper (không cần cài Maven)
     └── .env.example                        # mẫu cấu hình (không chứa token thật)
@@ -215,7 +182,9 @@ cp .env.example .env          (Mac/Linux)
 | `BOT_USERNAME` | Username của bot |
 | `TELEGRAM_CHAT_ID` | chat_id của quản trị: là nơi nhận phiếu khi gửi thử mà không chỉ định khách. Mở bot trên Telegram, bấm **Start** một lần, rồi nhắn `@userinfobot` để biết |
 | `SERVICE_API_KEY` | Khóa bí mật cho REST của Notification Service, tự đặt |
-| `CUSTOMERS_FILE` | (Tuỳ chọn) Đường dẫn tới `customers.csv` nếu để khác chỗ mặc định |
+| `CUSTOMERS_FILE` | (Tuỳ chọn) Đường dẫn tới `customers.csv` nếu để khác chỗ mặc định. **Phải đặt như biến môi trường của hệ điều hành**, đặt trong `.env` sẽ không có tác dụng với `trigger_survey.py` (xem [Lưu ý](#lưu-ý)) |
+| `CPU_THRESHOLD`, `RAM_THRESHOLD`, `DISK_THRESHOLD` | (Tuỳ chọn, cho `monitor.py`) Ngưỡng cảnh báo theo %, mặc định 85 / 85 / 90 |
+| `CHECK_INTERVAL`, `ALERT_COOLDOWN` | (Tuỳ chọn, cho `monitor.py`) Chu kỳ kiểm tra (mặc định 30 giây) và thời gian chờ giữa hai cảnh báo cùng loại (mặc định 600 giây) |
 
 **Bước 3. Build bằng Maven**
 
@@ -288,7 +257,7 @@ python trigger_survey.py --service "Giặt ủi"
 | Tham số | Ý nghĩa |
 |---|---|
 | `--service` | Tên dịch vụ khách vừa dùng |
-| `--order MÃ` | (Tuỳ chọn) Tự đặt mã đơn thay vì đánh số tự động |
+| `--order MÃ` | (Tuỳ chọn) Tự đặt mã đơn thay vì đánh số tự động. Mã không được chứa dấu `:`, và mã đầy đủ `<mã đơn>-<mã khách>` tối đa 30 byte. Khi gửi cho nhiều khách, mọi người dùng chung một mã đơn (chỉ khác mã khách) |
 | `--to MÃ [MÃ ...]` | Gửi cho các khách chỉ định |
 | `--all` | Gửi cho toàn bộ khách đã lưu |
 | `--list` | Xem danh sách khách đã lưu (không làm tăng số đếm mã đơn) |
@@ -299,6 +268,18 @@ Mỗi phiếu gửi đi lấy một số kế tiếp từ bộ đếm, nên khá
 Nếu một khách chặn bot hoặc bị lỗi, chương trình báo lỗi riêng người đó rồi gửi tiếp cho những người còn lại.
 
 Kết quả khảo sát được ghi vào `data/survey_results.csv` (cột `chat_id` đối chiếu được với `data/customers.csv`). Muốn bật thêm giám sát tài nguyên: `python monitor.py`.
+
+## REST API của Notification Service
+
+Chạy bằng `uvicorn notification_service:app --port 8000`, xem tài liệu tương tác tại `http://localhost:8000/docs`. Hai endpoint `POST` cần header `X-API-Key` trùng với `SERVICE_API_KEY` (thiếu hoặc sai trả về 401).
+
+| Endpoint | Chức năng | Body (JSON) |
+|---|---|---|
+| `POST /notify` | Gửi thông báo hệ thống tới `TELEGRAM_CHAT_ID` | `service`, `title`, `message`, `level` (`INFO`, `SUCCESS`, `WARNING`, `ERROR`, `CRITICAL`, mặc định `INFO`) |
+| `POST /survey` | Gửi một phiếu khảo sát | `order_id`, `service_name` |
+| `GET /health` | Kiểm tra bot còn kết nối được không | không có |
+
+Lưu ý: `POST /survey` chỉ gửi về `TELEGRAM_CHAT_ID` (quản trị), không chọn được khách và không tự đánh số mã đơn. Muốn gửi cho khách theo mã khách thì dùng `trigger_survey.py`. Cả hai `POST` trả về 202 ngay và gửi ở nền, nên lỗi gửi Telegram chỉ hiện trong log của `uvicorn`.
 
 ## Maven dùng để làm gì
 
@@ -332,7 +313,9 @@ Thêm chức năng mới: tạo một class `@Component` trong `handler/` rồi 
 - **Không commit `.env`** (chứa token bot). Nếu lỡ lộ token, vào `@BotFather` dùng `/revoke` để đổi.
 - Telegram chỉ cho bot nhắn trước với người **đã bấm Start ít nhất một lần**. Người đã nhắn bot từ trước khi có tính năng lưu khách cần nhắn lại 1 lần để được lưu.
 - Thư mục `data/` nằm trong `.gitignore`. Muốn xóa sạch để demo lại từ đầu, xóa `data/customers.csv`, `data/survey_results.csv` và `data/order_counter.txt`.
-- Python mặc định đọc `data/customers.csv` ở thư mục cha của `notification-service` (cùng chỗ với file `.jar`). Nếu để khác chỗ, đặt `CUSTOMERS_FILE` trong `.env`.
+- Python mặc định đọc `data/customers.csv` ở thư mục cha của `notification-service` (cùng chỗ với file `.jar`). Nếu để khác chỗ, đặt `CUSTOMERS_FILE` làm biến môi trường của hệ điều hành trước khi chạy (Windows: `set CUSTOMERS_FILE=C:\duong\dan\customers.csv`, Mac/Linux: `export CUSTOMERS_FILE=...`). Đặt trong `.env` không có tác dụng vì `customers.py` đọc biến này trước khi `.env` được nạp. Phía Java không có tuỳ chọn này, luôn ghi vào `data/` của thư mục đang chạy.
 - Mỗi cặp (khách + phiếu) chỉ được chấm một lần. Bộ nhớ chống chấm trùng nằm trong RAM nên restart bot thì phiếu cũ có thể chấm lại.
 - Trạng thái hội thoại khảo sát lưu trong RAM nên restart bot thì mất phiên đang dở. Kết quả lưu CSV chỉ để demo.
 - `get_chat_id.py` không còn cần dùng vì bot đã tự lưu `chat_id`. Nếu chạy mà báo lỗi 409, hãy tắt bot Java trước (cả hai cùng dùng `getUpdates`).
+- Đổi giá trị trong `.env` thì phải khởi động lại bot Java và `uvicorn`, vì cả hai chỉ đọc `.env` một lần lúc khởi động.
+- Cổng 8080 do Spring Boot mở mặc định (chưa có endpoint nào dùng), cổng 8000 là của `uvicorn`. Hai cổng này không trùng nhau.
